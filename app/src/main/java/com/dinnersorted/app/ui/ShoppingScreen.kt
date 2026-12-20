@@ -42,7 +42,7 @@ fun ShoppingScreen(vm: AppViewModel, onOpen: (String) -> Unit) {
     val remaining = items.count { it.key !in vm.ticked } + vm.extras.count { !it.done }
 
     Page("Shopping list", actions = {
-        TextButton(onClick = { vm.untickAll() }) { Text("Untick all") }
+        SoftButton("Untick all", { vm.untickAll() }, Modifier.padding(end = 8.dp))
     }) {
         LazyColumn(
             Modifier.weight(1f),
@@ -61,7 +61,7 @@ fun ShoppingScreen(vm: AppViewModel, onOpen: (String) -> Unit) {
                             label = { Text("Add something else") }, singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
-                        Button(onClick = { vm.addExtra(newItem); newItem = "" }) { Text("Add") }
+                        ChunkyButton("Add", { vm.addExtra(newItem); newItem = "" })
                     }
                     TextButton(onClick = {
                         val text = buildString {

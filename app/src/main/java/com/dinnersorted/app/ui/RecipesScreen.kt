@@ -3,6 +3,9 @@ package com.dinnersorted.app.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -66,7 +69,7 @@ fun RecipesScreen(
     Page(
         if (pickDay == null) "Recipes" else "Pick for ${DAY_NAMES[pickDay]}",
         onBack = if (pickDay == null) null else onBack,
-        actions = { TextButton(onClick = onNewOwn) { Text("+ My meal") } },
+        actions = { SoftButton("+ My meal", onNewOwn, Modifier.padding(end = 8.dp)) },
     ) {
         OutlinedTextField(
             value = query, onValueChange = { query = it },
@@ -93,11 +96,14 @@ fun RecipesScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(list, key = { it.id }) { r ->
-                Card(Modifier.fillMaxWidth().clickable { onOpen(r.id) }) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(r.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                        Text("${r.minutes} min", fontSize = 13.sp)
-                        Badges(vm, r)
+                FunCard(Modifier.fillMaxWidth(), onClick = { onOpen(r.id) }) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MealTile(r.name, r.id, 60.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(r.name, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                            Text("${r.minutes} min", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline)
+                            Badges(vm, r)
+                        }
                     }
                 }
             }

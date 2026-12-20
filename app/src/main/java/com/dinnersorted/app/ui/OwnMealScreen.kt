@@ -85,7 +85,8 @@ fun OwnMealScreen(vm: AppViewModel, id: String, onDone: () -> Unit) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
+                ChunkyButton(
+                    "Save",
                     enabled = name.isNotBlank(),
                     onClick = {
                         val ing = ingredients.lines().mapNotNull { parseIngredientLine(it, vm::guessAisle) }
@@ -104,7 +105,7 @@ fun OwnMealScreen(vm: AppViewModel, id: String, onDone: () -> Unit) {
                         )
                         onDone()
                     },
-                ) { Text("Save") }
+                )
                 if (existing != null) OutlinedButton(onClick = { vm.deleteOwn(existing.id); onDone() }) { Text("Delete") }
             }
         }

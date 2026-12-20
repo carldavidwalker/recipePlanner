@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 class Palette(
     val name: String,
@@ -45,6 +46,7 @@ private fun pal(
 }
 
 val PALETTES = listOf(
+    pal("Fresh", 0xFF58CC02, 0xFFFFFFFF, 0xFFD7FFB8, 0xFFFFFFFF, 0xFF58CC02, 0xFF0A2A00, 0xFF1F3A12, 0xFF131F24),
     pal("Sunshine", 0xFFFFC93C, 0xFF1D1A16, 0xFFFFF0C2, 0xFFFFFAEE, 0xFFFFC93C, 0xFF1D1A16, 0xFF3A3118, 0xFF14120E),
     pal("Ocean", 0xFF1F6FD1, 0xFFFFFFFF, 0xFFDCE9FB, 0xFFF5F9FF, 0xFF6AA8F5, 0xFF0B1F38, 0xFF1A2F4D, 0xFF0E1218),
     pal("Forest", 0xFF2E7D32, 0xFFFFFFFF, 0xFFDDF0DD, 0xFFF6FAF4, 0xFF7FD083, 0xFF0B2A0D, 0xFF1D3A1F, 0xFF0F140F),
@@ -61,5 +63,13 @@ fun DinnerTheme(theme: String, mode: String, content: @Composable () -> Unit) {
         "Dark" -> true
         else -> isSystemInDarkTheme()
     }
-    MaterialTheme(colorScheme = if (dark) p.dark else p.light, content = content)
+    MaterialTheme(
+        colorScheme = if (dark) p.dark else p.light,
+        shapes = androidx.compose.material3.Shapes(
+            small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            medium = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+            large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        ),
+        content = content,
+    )
 }

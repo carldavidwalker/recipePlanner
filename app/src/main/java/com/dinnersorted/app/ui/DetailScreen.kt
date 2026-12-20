@@ -1,6 +1,7 @@
 package com.dinnersorted.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,7 +45,7 @@ fun DetailScreen(vm: AppViewModel, id: String, onBack: () -> Unit, onEdit: (Stri
     val isFav = id in vm.favourites
 
     Page(r.name, onBack = onBack, actions = {
-        TextButton(onClick = { vm.toggleFavourite(id) }) { Text(if (isFav) "♥ Favourite" else "♡ Favourite") }
+        SoftButton(if (isFav) "♥ Favourite" else "♡ Favourite", { vm.toggleFavourite(id) }, Modifier.padding(end = 8.dp))
     }) {
         LazyColumn(
             Modifier.weight(1f),
@@ -52,14 +53,17 @@ fun DetailScreen(vm: AppViewModel, id: String, onBack: () -> Unit, onEdit: (Stri
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MealTile(r.name, r.id, 120.dp) }
+            }
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Ready in ${r.minutes} min", fontSize = 16.sp)
                     Badges(vm, r)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Cooking for", fontSize = 14.sp)
-                        OutlinedButton(onClick = { servings = (servings - 1).coerceAtLeast(1) }, modifier = Modifier.padding(start = 8.dp)) { Text("−") }
+                        SoftButton("−", { servings = (servings - 1).coerceAtLeast(1) }, Modifier.padding(start = 8.dp))
                         Text("$servings", Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
-                        OutlinedButton(onClick = { servings = (servings + 1).coerceAtMost(12) }) { Text("+") }
+                        SoftButton("+", { servings = (servings + 1).coerceAtMost(12) })
                     }
                 }
             }
@@ -70,7 +74,7 @@ fun DetailScreen(vm: AppViewModel, id: String, onBack: () -> Unit, onEdit: (Stri
             } else if (r.hasMeat && !r.noAlt) item {
                 Text("Contains meat. No veggie alternative noted for this meal.", color = MaterialTheme.colorScheme.outline, fontSize = 14.sp)
             }
-            item { Text("Add to this week", fontWeight = FontWeight.SemiBold) }
+            item { Text("Add to this week", fontWeight = FontWeight.ExtraBold) }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(DAYS) { d ->
@@ -104,7 +108,7 @@ fun DetailScreen(vm: AppViewModel, id: String, onBack: () -> Unit, onEdit: (Stri
             }
             if (r.own) item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onEdit(r.id) }) { Text("Edit my meal") }
+                    SoftButton("Edit my meal", { onEdit(r.id) }, small = false)
                 }
             }
         }
