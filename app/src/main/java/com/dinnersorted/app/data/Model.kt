@@ -40,9 +40,9 @@ val AISLE_NAMES = mapOf(
     "s" to "Cupboard check (staples)",
 )
 
-val DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri")
+val DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 val DAY_NAMES = mapOf(
-    "Mon" to "Monday", "Tue" to "Tuesday", "Wed" to "Wednesday", "Thu" to "Thursday", "Fri" to "Friday",
+    "Mon" to "Monday", "Tue" to "Tuesday", "Wed" to "Wednesday", "Thu" to "Thursday", "Fri" to "Friday", "Sat" to "Saturday", "Sun" to "Sunday",
 )
 
 data class PlanDay(val recipeId: String, val servings: Int)

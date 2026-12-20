@@ -18,7 +18,7 @@ Aisle codes: v fruit & veg, m meat, f fish, c fridge, b bread, t cupboard, z fre
 Carl wants some meat meals with no alternative: set `noAlt: true` on those recipes. None are set yet.
 
 ## Stages
-1. (this branch) project, themes, settings, bundled recipes, week planner (Mon to Fri), recipe view, favourites, own meals, search and filters, shopping list.
+1. (this branch) project, themes, settings, bundled recipes, week planner (Mon to Sun), recipe view, favourites, own meals, search and filters, shopping list.
 2. Family profiles and wizard, health goals, substitutes.
 3. 150 new recipes (more vegan, gluten free, dairy free).
 4. Backup, then Drive sharing (can edit / view only).
@@ -28,3 +28,6 @@ Carl wants some meat meals with no alternative: set `noAlt: true` on those recip
 ## Housekeeping
 - `applicationId` is a placeholder (`com.dinnersorted.app`). Change it before the first Play upload.
 - Build: `./gradlew assembleDebug` (needs the Android SDK).
+
+## New recipes awaiting Carl's review
+Six meat-only meals (`noAlt: true`, `draft: true` in recipes.json), added at Carl's request: steakchips, gammon, porkchops, lambchops, fryup, beefstew. Remove the `draft` flag once reviewed.
