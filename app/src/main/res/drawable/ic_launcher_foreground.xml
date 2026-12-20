@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- simple cooking pot -->
+    <path
+        android:fillColor="#1D1A16"
+        android:pathData="M30,50h48v22a10,10 0,0 1,-10 10H40a10,10 0,0 1,-10 -10z" />
+    <path
+        android:fillColor="#1D1A16"
+        android:pathData="M24,56h6v6h-6zM78,56h6v6h-6z" />
+    <path
+        android:fillColor="#E8432A"
+        android:pathData="M34,54h40v18a6,6 0,0 1,-6 6H40a6,6 0,0 1,-6 -6z" />
+    <path
+        android:fillColor="#1D1A16"
+        android:pathData="M32,44h44v6H32z" />
+</vector>
