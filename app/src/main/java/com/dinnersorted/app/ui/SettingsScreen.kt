@@ -52,7 +52,7 @@ fun SettingsScreen(vm: AppViewModel) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(PALETTES) { p ->
                         Row(
-                            Modifier.clickable { vm.setTheme(p.name) }.padding(4.dp),
+                            Modifier.clickable { vm.chooseTheme(p.name) }.padding(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
@@ -64,7 +64,7 @@ fun SettingsScreen(vm: AppViewModel) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                     MODES.forEach { m ->
-                        FilterChip(selected = vm.mode == m, onClick = { vm.setMode(m) }, label = { Text(m) })
+                        FilterChip(selected = vm.mode == m, onClick = { vm.chooseMode(m) }, label = { Text(m) })
                     }
                 }
 
@@ -73,23 +73,23 @@ fun SettingsScreen(vm: AppViewModel) {
                     "Pick your supermarket to get a Find button next to each shopping item. It opens a search on their website.",
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.outline,
                 )
-                SwitchRow("Show Find buttons", if (vm.supermarket.isEmpty()) "Pick a supermarket first" else "Searching ${vm.supermarket}", vm.findButtons) { vm.setFindButtons(it) }
+                SwitchRow("Show Find buttons", if (vm.supermarket.isEmpty()) "Pick a supermarket first" else "Searching ${vm.supermarket}", vm.findButtons) { vm.chooseFindButtons(it) }
                 (listOf("None") + SUPERMARKETS.map { it.name }).forEach { name ->
                     val value = if (name == "None") "" else name
                     Row(
-                        Modifier.fillMaxWidth().clickable { vm.setSupermarket(value) },
+                        Modifier.fillMaxWidth().clickable { vm.chooseSupermarket(value) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = vm.supermarket == value, onClick = { vm.setSupermarket(value) })
+                        RadioButton(selected = vm.supermarket == value, onClick = { vm.chooseSupermarket(value) })
                         Text(name)
                     }
                 }
 
                 Heading("Shopping list")
-                SwitchRow("Include veggie alternatives", "Adds the Quorn, tofu, beans etc. to the list", vm.shopForAlts) { vm.setShopForAlts(it) }
+                SwitchRow("Include veggie alternatives", "Adds the Quorn, tofu, beans etc. to the list", vm.shopForAlts) { vm.chooseShopForAlts(it) }
 
                 Heading("AI helper")
-                SwitchRow("Use AI ideas", "Coming later. Switching this on does nothing yet.", vm.aiOn) { vm.setAi(it) }
+                SwitchRow("Use AI ideas", "Coming later. Switching this on does nothing yet.", vm.aiOn) { vm.chooseAi(it) }
 
                 Heading("About")
                 Text("Dinner Sorted 0.1.0 (stage 1)", fontSize = 14.sp)

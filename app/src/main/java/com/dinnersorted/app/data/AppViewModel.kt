@@ -133,15 +133,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------- settings ----------
-    fun setTheme(v: String) { theme = v; prefs.edit().putString("theme", v).apply() }
-    fun setMode(v: String) { mode = v; prefs.edit().putString("mode", v).apply() }
-    fun setSupermarket(v: String) {
+    fun chooseTheme(v: String) { theme = v; prefs.edit().putString("theme", v).apply() }
+    fun chooseMode(v: String) { mode = v; prefs.edit().putString("mode", v).apply() }
+    fun chooseSupermarket(v: String) {
         supermarket = v; prefs.edit().putString("supermarket", v).apply()
-        if (v.isNotEmpty() && !findButtons) setFindButtons(true)
+        if (v.isNotEmpty() && !findButtons) chooseFindButtons(true)
     }
-    fun setFindButtons(v: Boolean) { findButtons = v; prefs.edit().putBoolean("findButtons", v).apply() }
-    fun setAi(v: Boolean) { aiOn = v; prefs.edit().putBoolean("aiOn", v).apply() }
-    fun setShopForAlts(v: Boolean) { shopForAlts = v; prefs.edit().putBoolean("shopForAlts", v).apply() }
+    fun chooseFindButtons(v: Boolean) { findButtons = v; prefs.edit().putBoolean("findButtons", v).apply() }
+    fun chooseAi(v: Boolean) { aiOn = v; prefs.edit().putBoolean("aiOn", v).apply() }
+    fun chooseShopForAlts(v: Boolean) { shopForAlts = v; prefs.edit().putBoolean("shopForAlts", v).apply() }
 
     /** Search link for an item, or null if Find buttons are off or no supermarket is picked. */
     fun findUrl(item: String): String? {
