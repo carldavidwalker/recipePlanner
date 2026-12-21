@@ -4,14 +4,30 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -36,13 +52,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: String)
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab("plan", "Plan", "📅"),
-    Tab("recipes", "Recipes", "🍲"),
-    Tab("shop", "Shopping", "🛒"),
-    Tab("settings", "Settings", "⚙️"),
+    Tab("plan", "Plan", Icons.Rounded.DateRange),
+    Tab("recipes", "Recipes", Icons.Rounded.Search),
+    Tab("shop", "Shopping", Icons.Rounded.ShoppingCart),
+    Tab("settings", "Settings", Icons.Rounded.Settings),
 )
 
 @Composable
@@ -52,9 +68,11 @@ fun App(vm: AppViewModel = viewModel()) {
         val entry by nav.currentBackStackEntryAsState()
         val route = entry?.destination?.route
         Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
             bottomBar = {
                 if (route in TABS.map { it.route }) {
-                    NavigationBar {
+                    val cs = MaterialTheme.colorScheme
+                    NavigationBar(containerColor = cs.background, tonalElevation = 0.dp) {
                         TABS.forEach { t ->
                             NavigationBarItem(
                                 selected = route == t.route,
@@ -65,8 +83,13 @@ fun App(vm: AppViewModel = viewModel()) {
                                         restoreState = true
                                     }
                                 },
-                                icon = { Text(t.icon) },
-                                label = { Text(t.label) },
+                                icon = { Icon(t.icon, contentDescription = null) },
+                                label = { Text(t.label, fontSize = 11.sp) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = cs.onSurface, selectedTextColor = cs.onSurface,
+                                    unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
+                                    indicatorColor = Color.Transparent,
+                                ),
                             )
                         }
                     }

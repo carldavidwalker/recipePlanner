@@ -3,149 +3,255 @@ package com.dinnersorted.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dinnersorted.app.data.AppViewModel
 import com.dinnersorted.app.data.Recipe
 import com.dinnersorted.app.data.TAG_LABELS
 
+val isDark @Composable get() = MaterialTheme.colorScheme.background.red < 0.3f
+
+/** Screen with a big bold title and a soft accent glow behind the header. */
 @Composable
 fun Page(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    glowColour: Color = MaterialTheme.colorScheme.primary,
+    glowHeight: Dp = 240.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) TextButton(onClick = onBack) { Text("←  Back") } else Text("", Modifier.padding(start = 8.dp))
-            Text(
-                title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.weight(1f).padding(start = if (onBack == null) 8.dp else 0.dp),
-                maxLines = 1,
-            )
-            actions()
+    val glow = glowColour.copy(alpha = if (isDark) 0.32f else 0.14f)
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxWidth().height(glowHeight)
+                .background(Brush.verticalGradient(listOf(glow, Color.Transparent))),
+        )
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = if (onBack == null) 20.dp else 4.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (onBack != null) IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                }
+                Text(
+                    title, fontSize = if (onBack == null) 30.sp else 22.sp, fontWeight = FontWeight.Black,
+                    letterSpacing = (-0.5).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
+            }
+            content()
         }
-        content()
     }
 }
 
+/** Grey secondary text used for meta lines. */
 @Composable
-fun Pill(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(99.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = modifier,
-    ) {
-        Text(text, Modifier.padding(horizontal = 9.dp, vertical = 2.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-    }
-}
+fun Meta(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines: Int = 1) =
+    Text(text, modifier, fontSize = 13.sp, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 
-/** Little labels shown under a meal name. */
+/** Section heading. */
 @Composable
-fun Badges(vm: AppViewModel, r: Recipe) {
-    val labels = buildList {
-        if (r.id in vm.favourites) add("♥ Favourite")
-        if (r.own) add("My meal")
-        r.tags.sorted().forEach { t -> TAG_LABELS[t]?.let { add(it) } }
-        if (r.hasMeat && r.vegAlt != null) add("Veggie alternative")
-        if (r.hasMeat && r.vegAlt == null && !r.noAlt) add("Contains meat")
-        if (r.hasMeat && r.noAlt) add("Meat, no alternative")
-        if (!r.hasMeat) add("Veggie")
-    }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(labels) { Pill(it) } }
-}
+fun Heading(t: String, modifier: Modifier = Modifier) =
+    Text(t, modifier.padding(top = 20.dp, bottom = 8.dp), fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
 
-// ---------- chunky, friendly look ----------
+/** One line of labels for a meal, e.g. "30 min • Quick • Veggie". */
+fun metaLine(vm: AppViewModel, r: Recipe, withMinutes: Boolean = true) = buildList {
+    if (withMinutes) add("${r.minutes} min")
+    if (r.own) add("My meal")
+    r.tags.sorted().forEach { t -> TAG_LABELS[t]?.let { add(it) } }
+    if (r.hasMeat && r.vegAlt != null) add("Veggie alternative")
+    if (r.hasMeat && r.noAlt) add("Meat, no alternative")
+    if (!r.hasMeat) add("Veggie")
+}.joinToString("  •  ")
 
-fun Color.darken(f: Float = 0.22f) = Color(red * (1 - f), green * (1 - f), blue * (1 - f), alpha)
-
-/** A big rounded button with a thick bottom edge. */
+/** Filled, pill-shaped main action. */
 @Composable
-fun ChunkyButton(
+fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
-    textColor: Color = MaterialTheme.colorScheme.onPrimary,
     enabled: Boolean = true,
     wide: Boolean = false,
     small: Boolean = false,
 ) {
-    val face = if (enabled) color else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-    val shape = RoundedCornerShape(if (small) 12.dp else 16.dp)
+    val cs = MaterialTheme.colorScheme
     Box(
         modifier.then(if (wide) Modifier.fillMaxWidth() else Modifier)
-            .clip(shape).background(face.darken()).padding(bottom = if (small) 3.dp else 4.dp),
+            .clip(CircleShape)
+            .background(if (enabled) cs.primary else cs.surfaceVariant)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = if (small) 8.dp else 14.dp, horizontal = if (small) 16.dp else 28.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.then(if (wide) Modifier.fillMaxWidth() else Modifier)
-                .clip(shape).background(face)
-                .clickable(enabled = enabled, onClick = onClick)
-                .padding(vertical = if (small) 6.dp else 12.dp, horizontal = if (small) 12.dp else 20.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                if (small) text else text.uppercase(), color = textColor, fontWeight = FontWeight.ExtraBold,
-                fontSize = if (small) 14.sp else 15.sp, letterSpacing = if (small) 0.sp else 0.8.sp,
+        Text(
+            text, fontWeight = FontWeight.Bold, fontSize = if (small) 14.sp else 16.sp,
+            color = if (enabled) cs.onPrimary else cs.onSurfaceVariant,
+        )
+    }
+}
+
+/** Outlined pill for secondary actions. */
+@Composable
+fun PillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        modifier.clip(CircleShape)
+            .border(1.dp, cs.outline, CircleShape)
+            .clickable(onClick = onClick)
+            .padding(vertical = 7.dp, horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = cs.onSurface) }
+}
+
+/** Round icon button: filled with the accent, or quiet. */
+@Composable
+fun RoundIcon(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    outlined: Boolean = false,
+    size: Dp = 40.dp,
+    tint: Color? = null,
+) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        modifier.size(size).clip(CircleShape)
+            .background(if (filled) cs.primary else Color.Transparent)
+            .then(if (outlined) Modifier.border(1.5.dp, cs.outline, CircleShape) else Modifier)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, Modifier.size(size * 0.55f), tint = tint ?: if (filled) cs.onPrimary else cs.onSurface)
+    }
+}
+
+/** Selectable chip: grey when off, accent when on. */
+@Composable
+fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        Modifier.clip(CircleShape)
+            .background(if (selected) cs.primary else cs.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 14.dp),
+    ) {
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (selected) cs.onPrimary else cs.onSurface)
+    }
+}
+
+/** Plain row on the page background: art, title, meta, trailing content. Spotify track-list style. */
+@Composable
+fun ListRow(
+    title: String,
+    meta: String?,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    leading: @Composable () -> Unit = {},
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    overline: String? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
+        modifier.fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        leading()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (overline != null) Text(
+                overline.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp, color = MaterialTheme.colorScheme.primary,
             )
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!meta.isNullOrEmpty()) Meta(meta)
         }
+        trailing()
     }
 }
 
-/** Outlined button in the same style (white face, coloured text). */
+/** Filled text box with no underline, used for search and forms. */
 @Composable
-fun SoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = true) =
-    ChunkyButton(
-        text, onClick, modifier,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        textColor = MaterialTheme.colorScheme.primary.darken(0.15f).let { if (MaterialTheme.colorScheme.background.red < 0.3f) MaterialTheme.colorScheme.primary else it },
-        small = small,
-    )
-
-/** Card with a rounded outline. */
-@Composable
-fun FunCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    val edge = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-    Box(modifier.clip(shape).background(edge).padding(bottom = 3.dp)) {
-        Box(
-            Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.background)
-                .border(2.dp, edge, shape)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        ) { content() }
+fun AppTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
+    leading: ImageVector? = null,
+    label: String? = null,
+    help: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+) {
+    val cs = MaterialTheme.colorScheme
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (label != null) Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        TextField(
+            value, onValueChange,
+            placeholder = { Text(placeholder, color = cs.onSurfaceVariant) },
+            leadingIcon = leading?.let { { Icon(it, null, tint = cs.onSurfaceVariant) } },
+            singleLine = singleLine, minLines = minLines,
+            keyboardOptions = keyboardOptions,
+            shape = RoundedCornerShape(10.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = cs.surfaceVariant, unfocusedContainerColor = cs.surfaceVariant,
+                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (help != null) Meta(help, Modifier.padding(start = 4.dp), maxLines = 3)
     }
 }
 
-private val TILE_COLOURS = listOf(0xFFFFE0B2, 0xFFBDE7FF, 0xFFE9D2FF, 0xFFFFD0EA, 0xFFD7FFB8, 0xFFFFF0A8)
+/** Thin progress line, 0f to 1f. */
+@Composable
+fun SlimProgress(fraction: Float, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Box(modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(cs.onSurface.copy(alpha = 0.15f))) {
+        if (fraction > 0f) Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(4.dp).clip(CircleShape).background(cs.primary))
+    }
+}
 
 fun emojiFor(name: String): String {
     val n = name.lowercase()
@@ -157,7 +263,7 @@ fun emojiFor(name: String): String {
         "noodle" to "🍜", "macaroni" to "🧀", "lasagne" to "🍝", "cannelloni" to "🍝", "tortellini" to "🍝", "gnocchi" to "🍝",
         "orzo" to "🍝", "carbonara" to "🍝", "risotto" to "🍚", "rice" to "🍚", "paella" to "🥘", "jambalaya" to "🥘",
         "taco" to "🌮", "nacho" to "🌮", "wrap" to "🌯", "burrito" to "🌯", "fajita" to "🌯", "quesadilla" to "🌯",
-        "enchilada" to "🌯", "chilli" to "🌶️", "chilli" to "🌶️", "pie" to "🥧", "quiche" to "🥧", "pasties" to "🥧",
+        "enchilada" to "🌯", "chilli" to "🌶️", "pie" to "🥧", "quiche" to "🥧", "pasties" to "🥧",
         "sausage" to "🌭", "hot dog" to "🌭", "chicken" to "🍗", "drumstick" to "🍗", "lamb" to "🍖", "pork" to "🍖",
         "kebab" to "🍢", "jacket" to "🥔", "potato" to "🥔", "pitta" to "🥙", "koftas" to "🥙", "stir-fry" to "🥡",
         "bolognese" to "🍝", "meatball" to "🍝", "bean" to "🫘", "veg" to "🥗", "pepper" to "🫑", "fritter" to "🥞",
@@ -165,26 +271,29 @@ fun emojiFor(name: String): String {
     return map.firstOrNull { n.contains(it.first) }?.second ?: "🍽️"
 }
 
-/** Square coloured tile with a food emoji. */
+/** Two-tone colour for a meal, stable per id, like album artwork. */
+fun artColours(id: String): Pair<Color, Color> {
+    val hue = ((id.hashCode() and 0x7fffffff) % 360).toFloat()
+    return Color.hsv(hue, 0.55f, 0.62f) to Color.hsv((hue + 40f) % 360f, 0.7f, 0.32f)
+}
+
+/** Square "album art" tile with a food emoji. */
 @Composable
-fun MealTile(name: String, id: String, size: Dp = 64.dp) {
-    val c = Color(TILE_COLOURS[(id.hashCode() and 0x7fffffff) % TILE_COLOURS.size])
+fun MealTile(name: String, id: String, size: Dp = 56.dp) {
+    val (a, b) = artColours(id)
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(18.dp)).background(c),
+        Modifier.size(size).clip(RoundedCornerShape(if (size > 80.dp) 10.dp else 6.dp))
+            .background(Brush.linearGradient(listOf(a, b))),
         contentAlignment = Alignment.Center,
-    ) { Text(emojiFor(name), fontSize = (size.value * 0.5f).sp) }
+    ) { Text(emojiFor(name), fontSize = (size.value * 0.45f).sp) }
 }
 
-/** Chunky progress bar, 0f to 1f. */
+/** Empty placeholder tile: a faded plate on grey. */
 @Composable
-fun ChunkyProgress(fraction: Float, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-    Box(modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(99.dp)).background(track)) {
-        if (fraction > 0f) Box(
-            Modifier.fillMaxWidth(fraction.coerceIn(0.06f, 1f)).height(16.dp)
-                .clip(RoundedCornerShape(99.dp)).background(MaterialTheme.colorScheme.primary),
-        )
-    }
+fun EmptyTile(size: Dp = 56.dp) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(6.dp)).background(cs.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) { Text("🍽️", Modifier.alpha(0.35f), fontSize = (size.value * 0.42f).sp) }
 }
-
-val DAY_COLOURS = listOf(0xFFFF6B4A, 0xFF1CB0F6, 0xFFFFC800, 0xFFFF86D0, 0xFFFF9600, 0xFFCE82FF, 0xFF58CC02)

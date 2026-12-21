@@ -23,8 +23,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var extras by mutableStateOf(loadExtras()); private set
 
     // Settings
-    var theme by mutableStateOf(prefs.getString("theme", "Fresh") ?: "Fresh"); private set
-    var mode by mutableStateOf(prefs.getString("mode", "System") ?: "System"); private set
+    var theme by mutableStateOf(prefs.getString("theme", "Blue") ?: "Blue"); private set
+    var mode by mutableStateOf(prefs.getString("mode", "Dark") ?: "Dark"); private set
     var supermarket by mutableStateOf(prefs.getString("supermarket", "") ?: ""); private set
     var findButtons by mutableStateOf(prefs.getBoolean("findButtons", false)); private set
     var aiOn by mutableStateOf(prefs.getBoolean("aiOn", false)); private set

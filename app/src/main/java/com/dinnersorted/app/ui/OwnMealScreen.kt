@@ -1,15 +1,17 @@
 package com.dinnersorted.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,9 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dinnersorted.app.data.AppViewModel
 import com.dinnersorted.app.data.Ingredient
 import com.dinnersorted.app.data.Recipe
@@ -31,6 +32,18 @@ import com.dinnersorted.app.data.parseIngredientLine
 private fun ingredientText(g: Ingredient): String {
     val q = if (g.qty == g.qty.toLong().toDouble()) g.qty.toLong().toString() else g.qty.toString()
     return listOf(q, g.unit, g.name).filter { it.isNotEmpty() }.joinToString(" ")
+}
+
+@Composable
+private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(
+            checked, onChange,
+            colors = CheckboxDefaults.colors(checkedColor = cs.primary, checkmarkColor = cs.onPrimary, uncheckedColor = cs.outline),
+        )
+        Text(label, fontSize = 15.sp)
+    }
 }
 
 /** Add or edit your own meal. id = "new" for a new one. */
@@ -48,44 +61,31 @@ fun OwnMealScreen(vm: AppViewModel, id: String, onDone: () -> Unit) {
 
     Page(if (existing == null) "Add your own meal" else "Edit my meal", onBack = onDone) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            OutlinedTextField(name, { name = it }, label = { Text("Meal name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(
-                minutes, { minutes = it.filter(Char::isDigit) }, label = { Text("Minutes") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
+            AppTextField(name, { name = it }, "e.g. Chicken fajitas", label = "Meal name")
+            AppTextField(
+                minutes, { minutes = it.filter(Char::isDigit) }, "30", label = "Minutes",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
-            OutlinedTextField(
-                ingredients, { ingredients = it },
-                label = { Text("Ingredients for 4, one per line") },
-                supportingText = { Text("e.g. 300 g beef mince, 2 onions, 1 tin chopped tomatoes") },
-                minLines = 5, modifier = Modifier.fillMaxWidth(),
+            AppTextField(
+                ingredients, { ingredients = it }, "300 g beef mince\n2 onions\n1 tin chopped tomatoes",
+                label = "Ingredients for 4, one per line", singleLine = false, minLines = 5,
             )
-            OutlinedTextField(
-                method, { method = it },
-                label = { Text("Method, one step per line") },
-                minLines = 5, modifier = Modifier.fillMaxWidth(),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(quick, { quick = it }); Text("Quick meal")
+            AppTextField(method, { method = it }, "One step per line", label = "Method", singleLine = false, minLines = 5)
+            Column {
+                CheckRow("Quick meal", quick) { quick = it }
+                CheckRow("Contains meat", hasMeat) { hasMeat = it }
+                if (hasMeat) CheckRow("Meat on purpose, no veggie alternative", noAlt) { noAlt = it }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(hasMeat, { hasMeat = it }); Text("Contains meat")
-            }
-            if (hasMeat) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(noAlt, { noAlt = it }); Text("Meat on purpose, no veggie alternative")
-                }
-                if (!noAlt) {
-                    OutlinedTextField(
-                        vegAlt, { vegAlt = it }, label = { Text("Veggie alternative (optional)") },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChunkyButton(
+            if (hasMeat && !noAlt) AppTextField(vegAlt, { vegAlt = it }, "e.g. Quorn mince", label = "Veggie alternative (optional)")
+            Row(
+                Modifier.padding(top = 8.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PrimaryButton(
                     "Save",
                     enabled = name.isNotBlank(),
                     onClick = {
@@ -106,7 +106,7 @@ fun OwnMealScreen(vm: AppViewModel, id: String, onDone: () -> Unit) {
                         onDone()
                     },
                 )
-                if (existing != null) OutlinedButton(onClick = { vm.deleteOwn(existing.id); onDone() }) { Text("Delete") }
+                if (existing != null) PillButton("Delete", { vm.deleteOwn(existing.id); onDone() })
             }
         }
     }

@@ -1,14 +1,22 @@
 package com.dinnersorted.app.ui
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 
+/** An accent colour. The neutrals (near-black / white) are shared by every palette. */
 class Palette(
     val name: String,
     val light: ColorScheme,
@@ -16,44 +24,48 @@ class Palette(
     val swatch: Color,
 )
 
-private fun pal(
-    name: String, primary: Long, onPrimary: Long, container: Long, bg: Long,
-    dPrimary: Long, dOnPrimary: Long, dContainer: Long, dBg: Long,
-): Palette {
-    val ink = Color(0xFF1D1A16)
+private fun pal(name: String, lightAccent: Long, darkAccent: Long): Palette {
+    val la = Color(lightAccent)
+    val da = Color(darkAccent)
     val light = lightColorScheme(
-        primary = Color(primary), onPrimary = Color(onPrimary),
-        primaryContainer = Color(container), onPrimaryContainer = ink,
-        secondary = Color(primary), onSecondary = Color(onPrimary),
-        secondaryContainer = Color(container), onSecondaryContainer = ink,
-        background = Color(bg), onBackground = ink,
-        surface = Color(bg), onSurface = ink,
-        surfaceVariant = Color(container), onSurfaceVariant = Color(0xFF4B4333),
-        outline = Color(0xFF8A8272),
+        primary = la, onPrimary = Color.White,
+        primaryContainer = la.copy(alpha = 0.14f).compositeOver(Color.White), onPrimaryContainer = Color(0xFF121212),
+        secondary = la, onSecondary = Color.White,
+        background = Color.White, onBackground = Color(0xFF121212),
+        surface = Color.White, onSurface = Color(0xFF121212),
+        surfaceContainer = Color(0xFFF2F3F5),
+        surfaceVariant = Color(0xFFE6E8EC), onSurfaceVariant = Color(0xFF5F6368),
+        outline = Color(0xFF8A8F98), outlineVariant = Color(0xFFD5D8DD),
     )
-    val paper = Color(0xFFF3EEE4)
+    val ink = Color(0xFF121212)
     val dark = darkColorScheme(
-        primary = Color(dPrimary), onPrimary = Color(dOnPrimary),
-        primaryContainer = Color(dContainer), onPrimaryContainer = paper,
-        secondary = Color(dPrimary), onSecondary = Color(dOnPrimary),
-        secondaryContainer = Color(dContainer), onSecondaryContainer = paper,
-        background = Color(dBg), onBackground = paper,
-        surface = Color(dBg), onSurface = paper,
-        surfaceVariant = Color(dContainer), onSurfaceVariant = Color(0xFFD0C8B8),
-        outline = Color(0xFF8A8272),
+        primary = da, onPrimary = Color.Black,
+        primaryContainer = da.copy(alpha = 0.22f).compositeOver(ink), onPrimaryContainer = Color.White,
+        secondary = da, onSecondary = Color.Black,
+        background = ink, onBackground = Color.White,
+        surface = ink, onSurface = Color.White,
+        surfaceContainer = Color(0xFF1C1C1C),
+        surfaceVariant = Color(0xFF2A2A2A), onSurfaceVariant = Color(0xFFB3B3B3),
+        outline = Color(0xFF7A7A7A), outlineVariant = Color(0xFF333333),
     )
-    return Palette(name, light, dark, Color(primary))
+    return Palette(name, light, dark, da)
 }
 
-val PALETTES = listOf(
-    pal("Fresh", 0xFF58CC02, 0xFFFFFFFF, 0xFFD7FFB8, 0xFFFFFFFF, 0xFF58CC02, 0xFF0A2A00, 0xFF1F3A12, 0xFF131F24),
-    pal("Sunshine", 0xFFFFC93C, 0xFF1D1A16, 0xFFFFF0C2, 0xFFFFFAEE, 0xFFFFC93C, 0xFF1D1A16, 0xFF3A3118, 0xFF14120E),
-    pal("Ocean", 0xFF1F6FD1, 0xFFFFFFFF, 0xFFDCE9FB, 0xFFF5F9FF, 0xFF6AA8F5, 0xFF0B1F38, 0xFF1A2F4D, 0xFF0E1218),
-    pal("Forest", 0xFF2E7D32, 0xFFFFFFFF, 0xFFDDF0DD, 0xFFF6FAF4, 0xFF7FD083, 0xFF0B2A0D, 0xFF1D3A1F, 0xFF0F140F),
-    pal("Berry", 0xFFA3124F, 0xFFFFFFFF, 0xFFFFE0EC, 0xFFFFF7FA, 0xFFFF8FBC, 0xFF3A0A1E, 0xFF4A1530, 0xFF140E11),
+private fun Color.compositeOver(bg: Color) = Color(
+    red * alpha + bg.red * (1 - alpha),
+    green * alpha + bg.green * (1 - alpha),
+    blue * alpha + bg.blue * (1 - alpha),
 )
 
-val MODES = listOf("System", "Light", "Dark")
+val PALETTES = listOf(
+    pal("Blue", 0xFF1A5FE0, 0xFF4C8DFF),
+    pal("Violet", 0xFF6D28D9, 0xFFA78BFA),
+    pal("Coral", 0xFFD9480F, 0xFFFF7A59),
+    pal("Lime", 0xFF4D7C0F, 0xFFB8F04A),
+    pal("Amber", 0xFFB45309, 0xFFFFC233),
+)
+
+val MODES = listOf("Dark", "Light", "System")
 
 @Composable
 fun DinnerTheme(theme: String, mode: String, content: @Composable () -> Unit) {
@@ -63,12 +75,25 @@ fun DinnerTheme(theme: String, mode: String, content: @Composable () -> Unit) {
         "Dark" -> true
         else -> isSystemInDarkTheme()
     }
+    val scheme = if (dark) p.dark else p.light
+
+    // Keep the status and navigation bar icons readable when the app's mode differs from the phone's.
+    val view = LocalView.current
+    if (!view.isInEditMode) SideEffect {
+        val window = (view.context as Activity).window
+        window.decorView.setBackgroundColor(scheme.background.toArgb())
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+
     MaterialTheme(
-        colorScheme = if (dark) p.dark else p.light,
-        shapes = androidx.compose.material3.Shapes(
-            small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-            medium = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        colorScheme = scheme,
+        shapes = Shapes(
+            small = RoundedCornerShape(8.dp),
+            medium = RoundedCornerShape(12.dp),
+            large = RoundedCornerShape(16.dp),
         ),
         content = content,
     )
