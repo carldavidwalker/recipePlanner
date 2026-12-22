@@ -47,6 +47,35 @@ val DAY_NAMES = mapOf(
 
 data class PlanDay(val recipeId: String, val servings: Int)
 
+/** "This week", "Next week", "In 3 weeks", "Last week", "3 weeks ago". */
+fun weekLabel(off: Int) = when {
+    off == 0 -> "This week"
+    off == 1 -> "Next week"
+    off > 1 -> "In $off weeks"
+    off == -1 -> "Last week"
+    else -> "${-off} weeks ago"
+}
+
+/** "Mon".."Sun" to java.time.DayOfWeek (DAYS is in the same order). */
+fun dayOfWeek(code: String): java.time.DayOfWeek = java.time.DayOfWeek.entries[DAYS.indexOf(code).coerceAtLeast(0)]
+
+private fun fmt(d: java.time.LocalDate, p: String) = d.format(java.time.format.DateTimeFormatter.ofPattern(p, java.util.Locale.UK))
+
+/** "Tuesday 22 Dec" */
+fun longDay(d: java.time.LocalDate) = fmt(d, "EEEE d MMM")
+
+/** "Tue 22" */
+fun shortDay(d: java.time.LocalDate) = fmt(d, "EEE d")
+
+/** "Tue 22 Dec" */
+fun mediumDay(d: java.time.LocalDate) = fmt(d, "EEE d MMM")
+
+/** "21–27 Dec" or "29 Dec – 4 Jan" */
+fun weekRange(ds: List<java.time.LocalDate>): String {
+    val a = ds.first(); val b = ds.last()
+    return if (a.month == b.month) "${a.dayOfMonth}–${fmt(b, "d MMM")}" else "${fmt(a, "d MMM")} – ${fmt(b, "d MMM")}"
+}
+
 data class ShopItem(val key: String, val name: String, val amount: String, val aisle: String, val meals: List<String>)
 
 data class Supermarket(val name: String, val searchUrl: String)

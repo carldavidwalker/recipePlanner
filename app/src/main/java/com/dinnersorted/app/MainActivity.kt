@@ -97,17 +97,28 @@ fun App(vm: AppViewModel = viewModel()) {
             },
         ) { pad ->
             NavHost(nav, startDestination = "plan", modifier = Modifier.padding(pad)) {
-                composable("plan") { PlanScreen(vm, onOpen = { nav.navigate("recipe/$it") }, onPick = { nav.navigate("pick/$it") }) }
+                composable("plan") {
+                    PlanScreen(
+                        vm, onOpen = { nav.navigate("recipe/$it") }, onPick = { day, search -> nav.navigate("pick/$day?search=$search") },
+                        onShop = { week ->
+                            vm.shopWeek = week
+                            nav.navigate("shop") { popUpTo("plan") { saveState = true }; launchSingleTop = true; restoreState = true }
+                        },
+                    )
+                }
                 composable("recipes") { RecipesScreen(vm, pickDay = null, onOpen = { nav.navigate("recipe/$it") }, onNewOwn = { nav.navigate("own/new") }, onBack = {}) }
                 composable("shop") { ShoppingScreen(vm, onOpen = { nav.navigate("recipe/$it") }) }
                 composable("settings") { SettingsScreen(vm) }
                 composable(
-                    "pick/{day}",
-                    arguments = listOf(navArgument("day") { type = NavType.StringType }),
+                    "pick/{day}?search={search}",
+                    arguments = listOf(
+                        navArgument("day") { type = NavType.StringType },
+                        navArgument("search") { type = NavType.BoolType; defaultValue = false },
+                    ),
                 ) { e ->
-                    val day = e.arguments?.getString("day") ?: "Mon"
+                    val day = e.arguments?.getString("day") ?: java.time.LocalDate.now().toString()
                     RecipesScreen(
-                        vm, pickDay = day,
+                        vm, pickDay = day, focusSearch = e.arguments?.getBoolean("search") ?: false,
                         onOpen = { id -> vm.setMeal(day, id); nav.popBackStack() },
                         onNewOwn = { nav.navigate("own/new") },
                         onBack = { nav.popBackStack() },

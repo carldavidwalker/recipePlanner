@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dinnersorted.app.data.AppViewModel
+import com.dinnersorted.app.data.DAYS
 import com.dinnersorted.app.data.SUPERMARKETS
 
 @Composable
@@ -64,6 +67,7 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(vm: AppViewModel) {
     val cs = MaterialTheme.colorScheme
@@ -92,6 +96,13 @@ fun SettingsScreen(vm: AppViewModel) {
                         }
                     }
                 }
+
+                Heading("Planner")
+                Meta("Week starts on", Modifier.padding(bottom = 10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DAYS.forEach { d -> FilterPill(d, vm.weekStart == d) { vm.chooseWeekStart(d) } }
+                }
+                Meta("Tip: start the week on the day you do your big shop.", Modifier.padding(top = 10.dp), maxLines = 2)
 
                 Heading("Supermarket")
                 Meta("Adds a Find button to each shopping item that searches their website.", maxLines = 3)

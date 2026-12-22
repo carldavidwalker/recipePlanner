@@ -37,6 +37,10 @@ import androidx.compose.ui.unit.sp
 import com.dinnersorted.app.data.AISLES
 import com.dinnersorted.app.data.AISLE_NAMES
 import com.dinnersorted.app.data.AppViewModel
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import com.dinnersorted.app.data.weekLabel
+import com.dinnersorted.app.data.weekRange
 
 /** Round tick, accent filled when done. */
 @Composable
@@ -78,13 +82,13 @@ fun ShoppingScreen(vm: AppViewModel, onOpen: (String) -> Unit) {
     val uri = LocalUriHandler.current
     val clip = LocalClipboardManager.current
     var newItem by remember { mutableStateOf("") }
-    val remaining = items.count { it.key !in vm.ticked } + vm.extras.count { !it.done }
+    val remaining = items.count { !vm.isTicked(it.key) } + vm.extras.count { !it.done }
 
     Page("Shopping", actions = {
         PillButton("Copy", {
             val text = buildString {
                 AISLES.forEach { a ->
-                    val g = items.filter { it.aisle == a && it.key !in vm.ticked }
+                    val g = items.filter { it.aisle == a && !vm.isTicked(it.key) }
                     if (g.isNotEmpty()) {
                         appendLine(AISLE_NAMES[a]); g.forEach { appendLine("- ${it.name}: ${it.amount}") }; appendLine()
                     }
@@ -99,7 +103,11 @@ fun ShoppingScreen(vm: AppViewModel, onOpen: (String) -> Unit) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Meta(if (items.isEmpty() && vm.extras.isEmpty()) "Plan some meals and the list fills itself in." else "$remaining to get")
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(vm.futureWeeks.toList()) { i -> FilterPill(weekLabel(i), vm.shopWeek == i) { vm.shopWeek = i } }
+                    }
+                    Meta(weekRange(vm.weekDates(vm.shopWeek)) + "  •  " +
+                        if (items.isEmpty() && vm.extras.isEmpty()) "Plan some meals and the list fills itself in." else "$remaining to get")
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         AppTextField(newItem, { newItem = it }, "Add something else", Modifier.weight(1f))
                         PrimaryButton("Add", { vm.addExtra(newItem); newItem = "" }, small = true, enabled = newItem.isNotBlank())
@@ -112,7 +120,7 @@ fun ShoppingScreen(vm: AppViewModel, onOpen: (String) -> Unit) {
                     item(key = "h$a") { Heading(AISLE_NAMES[a] ?: a, Modifier.padding(horizontal = 20.dp)) }
                     items(group.size, key = { group[it].key }) { i ->
                         val it = group[i]
-                        ShopRow(it.name, it.meals.joinToString(", "), it.amount, it.key in vm.ticked, { vm.toggleTicked(it.key) }) {
+                        ShopRow(it.name, it.meals.joinToString(", "), it.amount, vm.isTicked(it.key), { vm.toggleTicked(it.key) }) {
                             vm.findUrl(it.name)?.let { url -> PillButton("Find", { uri.openUri(url) }) }
                         }
                     }
