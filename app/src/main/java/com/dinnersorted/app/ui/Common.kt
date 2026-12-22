@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -223,6 +225,7 @@ fun AppTextField(
     label: String? = null,
     help: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    fieldModifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -238,11 +241,18 @@ fun AppTextField(
                 focusedContainerColor = cs.surfaceVariant, unfocusedContainerColor = cs.surfaceVariant,
                 focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = fieldModifier.fillMaxWidth(),
         )
         if (help != null) Meta(help, Modifier.padding(start = 4.dp), maxLines = 3)
     }
 }
+
+/** Open/close arrow for collapsible sections: points right when closed, up when open. */
+@Composable
+fun Chevron(open: Boolean, what: String) = Icon(
+    Icons.Rounded.KeyboardArrowDown, if (open) "Close $what" else "Open $what",
+    Modifier.rotate(if (open) 180f else -90f), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 /** Thin progress line, 0f to 1f. */
 @Composable

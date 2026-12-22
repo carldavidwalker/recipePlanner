@@ -20,7 +20,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dinnersorted.app.data.AppViewModel
-import com.dinnersorted.app.data.DAY_NAMES
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.dinnersorted.app.data.mediumDay
+import java.time.LocalDate
 import com.dinnersorted.app.data.Recipe
 
 private val FILTERS = listOf(
@@ -49,8 +53,11 @@ fun RecipesScreen(
     onOpen: (String) -> Unit,
     onNewOwn: () -> Unit,
     onBack: () -> Unit,
+    focusSearch: Boolean = false,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(focusSearch) { if (focusSearch) searchFocus.requestFocus() }
     var active by remember { mutableStateOf(setOf<String>()) }
     val q = query.trim().lowercase()
     val list = vm.all.filter { r ->
@@ -59,13 +66,14 @@ fun RecipesScreen(
     }.sortedBy { it.name }
 
     Page(
-        if (pickDay == null) "Recipes" else "Pick for ${DAY_NAMES[pickDay]}",
+        if (pickDay == null) "Recipes" else "Pick for " + (runCatching { mediumDay(LocalDate.parse(pickDay)) }.getOrDefault(pickDay)),
         onBack = if (pickDay == null) null else onBack,
         actions = { PillButton("+ My meal", onNewOwn) },
     ) {
         AppTextField(
             query, { query = it }, "Search meals or ingredients",
             Modifier.padding(horizontal = 20.dp), leading = Icons.Rounded.Search,
+            fieldModifier = Modifier.focusRequester(searchFocus),
         )
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
