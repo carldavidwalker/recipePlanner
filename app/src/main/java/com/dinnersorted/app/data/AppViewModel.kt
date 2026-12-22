@@ -51,6 +51,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleWeek(off: Int) { openWeeks = if (off in openWeeks) openWeeks - off else openWeeks + off }
 
+    /** Recipes page: A–Z list or grouped by cuisine, and which cuisine groups are open. Both saved. */
+    var groupByCuisine by mutableStateOf(prefs.getBoolean("groupByCuisine", false)); private set
+    var openCuisines by mutableStateOf(loadStrings("openCuisines")); private set
+    fun chooseGroupByCuisine(v: Boolean) { groupByCuisine = v; prefs.edit().putBoolean("groupByCuisine", v).apply() }
+    fun toggleCuisine(c: String) {
+        openCuisines = if (c in openCuisines) openCuisines - c else openCuisines + c
+        saveStrings("openCuisines", openCuisines)
+    }
+
     // Settings
     var theme by mutableStateOf(prefs.getString("theme", "Blue") ?: "Blue"); private set
     var mode by mutableStateOf(prefs.getString("mode", "Dark") ?: "Dark"); private set

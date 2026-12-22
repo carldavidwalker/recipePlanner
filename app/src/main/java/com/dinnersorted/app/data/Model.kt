@@ -29,6 +29,14 @@ data class Recipe(
     val ingredients: List<Ingredient>,
     val steps: List<Step>,
     val own: Boolean = false,
+    val cuisine: String = "", // code from CUISINES; blank for the user's own meals
+)
+
+/** Cuisine groups for the Recipes page, in display order. */
+val CUISINES = listOf(
+    "br" to "British & Irish", "it" to "Italian", "in" to "Indian", "ea" to "East & South-East Asian",
+    "mx" to "Mexican", "me" to "Mediterranean & Middle East", "eu" to "French & European",
+    "am" to "American", "wo" to "Caribbean & African",
 )
 
 val TAG_LABELS = mapOf("q" to "Quick", "r" to "Reheats well", "f" to "Family dinner")
@@ -112,6 +120,7 @@ object Repo {
                 Step(s.getString("text"), s.optInt("minutes", 0))
             },
             own = o.optBoolean("own", false),
+            cuisine = o.optString("cuisine", ""),
         )
     }
 
@@ -119,7 +128,7 @@ object Repo {
         put("id", r.id); put("name", r.name); put("minutes", r.minutes)
         put("tags", JSONArray(r.tags.toList()))
         put("vegAlt", r.vegAlt ?: JSONObject.NULL)
-        put("hasMeat", r.hasMeat); put("noAlt", r.noAlt); put("salmon", r.salmon); put("own", r.own)
+        put("hasMeat", r.hasMeat); put("noAlt", r.noAlt); put("salmon", r.salmon); put("own", r.own); put("cuisine", r.cuisine)
         put("ingredients", JSONArray(r.ingredients.map {
             JSONObject().put("name", it.name).put("qty", it.qty).put("unit", it.unit).put("aisle", it.aisle).put("alt", it.alt)
         }))

@@ -106,10 +106,18 @@ fun SettingsScreen(vm: AppViewModel) {
 
                 Heading("Supermarket")
                 Meta("Adds a Find button to each shopping item that searches their website.", maxLines = 3)
-                SwitchRow("Show Find buttons", if (vm.supermarket.isEmpty()) "Pick a supermarket first" else "Searching ${vm.supermarket}", vm.findButtons) { vm.chooseFindButtons(it) }
-                (listOf("None") + SUPERMARKETS.map { it.name }).forEach { name ->
-                    val value = if (name == "None") "" else name
-                    ChoiceRow(name, vm.supermarket == value) { vm.chooseSupermarket(value) }
+                SwitchRow(
+                    "Show Find buttons",
+                    when {
+                        !vm.findButtons -> "Off"
+                        vm.supermarket.isEmpty() -> "Pick your supermarket below"
+                        else -> "Searching ${vm.supermarket}"
+                    },
+                    vm.findButtons,
+                ) { vm.chooseFindButtons(it) }
+                // The supermarket list only matters when Find buttons are on, so it stays hidden otherwise
+                if (vm.findButtons) SUPERMARKETS.forEach { s ->
+                    ChoiceRow(s.name, vm.supermarket == s.name) { vm.chooseSupermarket(s.name) }
                 }
 
                 Heading("Shopping list")

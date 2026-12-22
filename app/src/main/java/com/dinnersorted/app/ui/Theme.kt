@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -13,8 +14,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import com.dinnersorted.app.R
 
 /** An accent colour. The neutrals (near-black / white) are shared by every palette. */
 class Palette(
@@ -67,6 +73,27 @@ val PALETTES = listOf(
 
 val MODES = listOf("Dark", "Light", "System")
 
+/** Poppins, bundled in res/font (SIL Open Font License, copy in assets/licences). */
+val Poppins = FontFamily(
+    Font(R.font.poppins_regular, FontWeight.Normal),
+    Font(R.font.poppins_medium, FontWeight.Medium),
+    Font(R.font.poppins_semibold, FontWeight.SemiBold),
+    Font(R.font.poppins_bold, FontWeight.Bold),
+    Font(R.font.poppins_black, FontWeight.Black),
+)
+
+/** Material's default type scale with every style switched to Poppins. */
+private val AppTypography = Typography().run {
+    fun TextStyle.p() = copy(fontFamily = Poppins)
+    copy(
+        displayLarge = displayLarge.p(), displayMedium = displayMedium.p(), displaySmall = displaySmall.p(),
+        headlineLarge = headlineLarge.p(), headlineMedium = headlineMedium.p(), headlineSmall = headlineSmall.p(),
+        titleLarge = titleLarge.p(), titleMedium = titleMedium.p(), titleSmall = titleSmall.p(),
+        bodyLarge = bodyLarge.p(), bodyMedium = bodyMedium.p(), bodySmall = bodySmall.p(),
+        labelLarge = labelLarge.p(), labelMedium = labelMedium.p(), labelSmall = labelSmall.p(),
+    )
+}
+
 @Composable
 fun DinnerTheme(theme: String, mode: String, content: @Composable () -> Unit) {
     val p = PALETTES.firstOrNull { it.name == theme } ?: PALETTES.first()
@@ -90,6 +117,7 @@ fun DinnerTheme(theme: String, mode: String, content: @Composable () -> Unit) {
 
     MaterialTheme(
         colorScheme = scheme,
+        typography = AppTypography,
         shapes = Shapes(
             small = RoundedCornerShape(8.dp),
             medium = RoundedCornerShape(12.dp),

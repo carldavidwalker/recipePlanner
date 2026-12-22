@@ -266,8 +266,15 @@ fun SlimProgress(fraction: Float, modifier: Modifier = Modifier) {
 fun emojiFor(name: String): String {
     val n = name.lowercase()
     val map = listOf(
+        "prawn" to "🍤", "moules" to "🦪", "trout" to "🐟", "cod " to "🐟", "haddock" to "🐟", "mackerel" to "🐟",
+        "kedgeree" to "🐟", "cullen skink" to "🥣", "tuna" to "🐟", "duck" to "🦆", "spring roll" to "🥟",
+        "sandwich" to "🥪", "buns" to "🍔", "sloppy" to "🍔", "rarebit" to "🧀", "ploughman" to "🧀",
+        "pancake" to "🥞", "okonomiyaki" to "🥞", "lettuce cup" to "🥬", "falafel" to "🧆",
+        "wellington" to "🥧", "moussaka" to "🍆", "ribs" to "🍖", "roast beef" to "🥩", "polenta" to "🌽", "tapas" to "🥘", "sausage roll" to "🥐",
+        "massaman" to "🍛", "saag" to "🍛", "rogan josh" to "🍛", "goulash" to "🍲", "bobotie" to "🍛", "meatloaf" to "🍖",
+        "broth" to "🥣", "panzanella" to "🥗", "rigatoni" to "🍝", "stuffed butternut" to "🎃",
         "pizza" to "🍕", "burger" to "🍔", "steak" to "🥩", "gammon" to "🥓", "fry-up" to "🍳", "frittata" to "🍳",
-        "shakshuka" to "🍳", "egg" to "🍳", "salmon" to "🐟", "fish" to "🐟", "soup" to "🥣", "chowder" to "🥣",
+        "shakshuka" to "🍳", "egg " to "🍳", "eggs" to "🍳", "salmon" to "🐟", "fish" to "🐟", "soup" to "🥣", "chowder" to "🥣",
         "stew" to "🍲", "casserole" to "🍲", "hotpot" to "🍲", "tagine" to "🍲", "curry" to "🍛", "korma" to "🍛",
         "dahl" to "🍛", "biryani" to "🍛", "keema" to "🍛", "katsu" to "🍛", "spaghetti" to "🍝", "pasta" to "🍝",
         "noodle" to "🍜", "macaroni" to "🧀", "lasagne" to "🍝", "cannelloni" to "🍝", "tortellini" to "🍝", "gnocchi" to "🍝",
@@ -277,6 +284,8 @@ fun emojiFor(name: String): String {
         "sausage" to "🌭", "hot dog" to "🌭", "chicken" to "🍗", "drumstick" to "🍗", "lamb" to "🍖", "pork" to "🍖",
         "kebab" to "🍢", "jacket" to "🥔", "potato" to "🥔", "pitta" to "🥙", "koftas" to "🥙", "stir-fry" to "🥡",
         "bolognese" to "🍝", "meatball" to "🍝", "bean" to "🫘", "veg" to "🥗", "pepper" to "🫑", "fritter" to "🥞",
+        "salad" to "🥗", "tart" to "🥧", "aubergine" to "🍆", "squash" to "🎃", "cauliflower" to "🥦",
+        "broccoli" to "🥦", "mushroom" to "🍄", "gratin" to "🥔", "crumble" to "🥧",
     )
     return map.firstOrNull { n.contains(it.first) }?.second ?: "🍽️"
 }
